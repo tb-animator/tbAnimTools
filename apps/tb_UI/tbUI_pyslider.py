@@ -440,7 +440,12 @@ class Slider(QSlider):
         # qp.drawPixmap(handle_rect, pixmap)
 
         if self.isSliderDown():
-            self.drawTextOverlay(qp)
+            # a painter left open by an error here can take Maya down, so it is always closed
+            try:
+                self.drawTextOverlay(qp)
+            except Exception:
+                qp.end()
+                raise
 
         if self.overshootState:
             qp.setPen(QPen(QBrush(lineColor), 0))
@@ -495,7 +500,7 @@ class Slider(QSlider):
         qp.end()
 
     def drawTextOverlay(self, qp):
-        rectHandle = self.style.subControlRect(QStyle.CC_Slider, self.opt, QStyle.SC_SliderHandle, self)
+        rectHandle = QApplication.style().subControlRect(QStyle.CC_Slider, self.opt, QStyle.SC_SliderHandle, self)
         pose_left = rectHandle.topLeft()
         pose_right = rectHandle.topRight()
         weirdOffset = (self.handle_width - self.handle_margin) * map_value_to_range(self.value(), self.minimum(),
@@ -506,13 +511,13 @@ class Slider(QSlider):
         brush = QBrush()
         font = defaultFont()
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
         qp.setPen(pen)
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
@@ -523,8 +528,8 @@ class Slider(QSlider):
 
         fontMetrics = QFontMetrics(font)
 
-        labelWidth = fontMetrics.boundingRect(labelStr).width()
-        pixelsWide = fontMetrics.boundingRect(xAxisStr).width()
+        labelWidth = fontMetrics.horizontalAdvance(labelStr)
+        pixelsWide = fontMetrics.horizontalAdvance(xAxisStr)
         pixelsHigh = fontMetrics.boundingRect(labelStr).height()
         leftPosition = pose_left.x() - weirdOffset - pixelsWide - 16
         rightPosition = pose_left.x() - weirdOffset + (self.handle_width + self.handle_margin)
@@ -1059,7 +1064,12 @@ class SliderPopup(QSlider):
         # qp.drawPixmap(handle_rect, pixmap)
 
         if self.isSliderDown():
-            self.drawTextOverlay(qp)
+            # a painter left open by an error here can take Maya down, so it is always closed
+            try:
+                self.drawTextOverlay(qp)
+            except Exception:
+                qp.end()
+                raise
 
         '''
         # here's a bunch of crap to draw text inside the handle of the slider
@@ -1069,7 +1079,7 @@ class SliderPopup(QSlider):
         self.style = QApplication.style()
         self.opt = QStyleOptionSlider()
         self.initStyleOption(self.opt)
-        rectHandle = self.style.subControlRect(self.style.CC_Slider, self.opt, self.style.SC_SliderHandle, self)
+        rectHandle = QApplication.style().subControlRect(QStyle.CC_Slider, self.opt, QStyle.SC_SliderHandle, self)
 
         weirdOffset = (self.handle_width - self.handle_margin) * map_value_to_range(self.value(), self.minimum(),
                                                                                     self.maximum())
@@ -1085,13 +1095,13 @@ class SliderPopup(QSlider):
         brush = QBrush()
         font = QFont("Console", 11, 11, False)
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
         qp.setPen(pen)
         fontMetrics = QFontMetrics(font)
-        pixelsWide = fontMetrics.width(self.label)
+        pixelsWide = fontMetrics.horizontalAdvance(self.label)
         pixelsHigh = fontMetrics.height()
 
         path.addText(pos_local.x() - (0.5 * pixelsWide) - weirdOffset, pixelsHigh + 2, font, self.label)
@@ -1161,7 +1171,7 @@ class SliderPopup(QSlider):
         qp.end()
 
     def drawTextOverlay(self, qp):
-        rectHandle = self.style.subControlRect(self.style.CC_Slider, self.opt, self.style.SC_SliderHandle, self)
+        rectHandle = QApplication.style().subControlRect(QStyle.CC_Slider, self.opt, QStyle.SC_SliderHandle, self)
         pose_left = rectHandle.topLeft()
         pose_right = rectHandle.topRight()
         weirdOffset = (self.handle_width - self.handle_margin) * map_value_to_range(self.value(), self.minimum(),
@@ -1172,13 +1182,13 @@ class SliderPopup(QSlider):
         brush = QBrush()
         font = defaultFont()
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
         qp.setPen(pen)
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
@@ -1188,8 +1198,8 @@ class SliderPopup(QSlider):
         xAxisStr = ' {}'.format("{}".format(self.getOutputValue()))
 
         fontMetrics = QFontMetrics(font)
-        labelWidth = fontMetrics.width(labelStr)
-        pixelsWide = fontMetrics.width(xAxisStr)
+        labelWidth = fontMetrics.horizontalAdvance(labelStr)
+        pixelsWide = fontMetrics.horizontalAdvance(xAxisStr)
         pixelsHigh = fontMetrics.height()
         leftPosition = pose_left.x() - weirdOffset - pixelsWide - 16
         rightPosition = rightPosition = pose_left.x() - weirdOffset + (self.handle_width + self.handle_margin)
@@ -1975,7 +1985,7 @@ class PopupSlider(QWidget):
         brush = QBrush()
         font = defaultFont()
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
@@ -1984,7 +1994,7 @@ class PopupSlider(QWidget):
         alphaStr = ' {:.2f} '.format(self.outAlpha * 0.01)
 
         fontMetrics = QFontMetrics(font)
-        pixelsWide = fontMetrics.width(alphaStr)
+        pixelsWide = fontMetrics.horizontalAdvance(alphaStr)
         pixelsHigh = fontMetrics.height()
 
         path.addText(0, pixelsHigh + 2, font, alphaStr)
@@ -2079,13 +2089,13 @@ class PopupSlider(QWidget):
         brush = QBrush()
         font = defaultFont()
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
         qp.setPen(pen)
 
-        pen.setWidth(3.5)
+        pen.setWidthF(3.5)
         pen.setColor(self.text)
         brush.setColor(self.darkestGrey)
         qp.setFont(font)
@@ -2096,7 +2106,7 @@ class PopupSlider(QWidget):
         yAxisStr = ' {}'.format("{} {:.2f}".format(self.axisLabelY, self.outAlphaY * -0.01))
 
         fontMetrics = QFontMetrics(font)
-        pixelsWide = fontMetrics.width(xAxisStr)
+        pixelsWide = fontMetrics.horizontalAdvance(xAxisStr)
         pixelsHigh = fontMetrics.height()
 
         path.addText(0, pixelsHigh + 2, font, labelStr)
